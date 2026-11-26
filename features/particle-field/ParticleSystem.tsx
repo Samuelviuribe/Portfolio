@@ -121,7 +121,7 @@ vec3 transitionColor = mix(
 );
 
 float transitionGlow = sin(uProgress * 3.14159);
-color = mix(color, transitionColor, transitionGlow * 0.9);
+color = mix(color, transitionColor, transitionGlow * 0.45);
 
   float trailFade = smoothstep(-1.0, 0.8, vTrail);
 
@@ -138,7 +138,7 @@ color = mix(color, transitionColor, transitionGlow * 0.9);
 
   float visibility = fadeIn * fadeOut;
 
-  float alpha = trailFade * 0.32 * mix(1.0, visibility, uGroupProgress);
+  float alpha = trailFade * 0.16 * mix(1.0, visibility, uGroupProgress);
 
     gl_FragColor = vec4(color, alpha);
 }

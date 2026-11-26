@@ -22,8 +22,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Samuel Viaña Uribe",
+  title: " Samuel Viaña Uribe",
   description: "Enjoy ;)",
+  icons: {
+    icon: '/images/pic.jpg',
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -39,3 +42,4 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     </html>
   );
 }
+

@@ -56,12 +56,6 @@
 }
 
 
-
-.project:nth-child(even) .projectInfo {
-    grid-column: 3;
-    grid-row: 1;
-}
-
 .projectInfo {
     position: relative;
     z-index: 1;
@@ -143,11 +137,7 @@
         grid-template-columns: 1fr;
         gap: 20px;
     }
-
-    .project:nth-child(even) .preview {
-        order: 0;
-    }
-
+    
     .preview {
         min-height: 230px;
     }
