@@ -1,25 +1,30 @@
+
 import { NextResponse } from "next/server";
 import { contactSchema } from "@/features/contact/contact.schema";
 import { Resend } from "resend";
-import { contactRateLimit } from "@/lib/ratelimit";
+import { getContactRateLimit } from "@/lib/ratelimit";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
 export async function POST(request: Request) {
+    const requiredEnv = [
+        "RESEND_API_KEY",
+        "CONTACT_TO_EMAIL",
+        "TURNSTILE_SECRET_KEY",
+        "UPSTASH_REDIS_REST_URL",
+        "UPSTASH_REDIS_REST_TOKEN",
+    ];
+
+    const missingEnv = requiredEnv.filter((key) => !process.env[key]);
+
+    if (missingEnv.length > 0) {
+        return NextResponse.json(
+            { message: "Contact form is temporarily unavailable." },
+            { status: 503 }
+        );
+    }
 
     try {
-        const requiredEnv = [
-            "RESEND_API_KEY",
-            "CONTACT_TO_EMAIL",
-            "TURNSTILE_SECRET_KEY",
-            "UPSTASH_REDIS_REST_URL",
-            "UPSTASH_REDIS_REST_TOKEN",
-        ];
-
-        const missingEnv = requiredEnv.filter((key) => !process.env[key]);
-
-        if (missingEnv.length > 0) {
-            throw new Error(`Missing environment variables: ${missingEnv.join(", ")}`);
-        }
+        const resend = new Resend(process.env.RESEND_API_KEY!);
+        const contactRateLimit = getContactRateLimit();
 
         let data;
 
@@ -34,7 +39,6 @@ export async function POST(request: Request) {
 
         const result = contactSchema.safeParse(data);
 
-
         if (!result.success) {
             return NextResponse.json(
                 {
@@ -45,7 +49,10 @@ export async function POST(request: Request) {
             );
         }
 
-        const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+        const ip = request.headers
+            .get("x-forwarded-for")
+            ?.split(",")[0]
+            ?.trim();
 
         if (!ip) {
             return NextResponse.json(
@@ -73,10 +80,7 @@ export async function POST(request: Request) {
             );
         }
 
-
-
         const { name, email, subject, message, turnstileToken } = result.data;
-
 
         if (result.data.website) {
             return NextResponse.json(
@@ -84,7 +88,6 @@ export async function POST(request: Request) {
                 { status: 400 }
             );
         }
-
 
         const verification = await fetch(
             "https://challenges.cloudflare.com/turnstile/v0/siteverify",
@@ -115,15 +118,13 @@ export async function POST(request: Request) {
             replyTo: email,
             subject: `Portfolio contact: ${subject}`,
             text: `
-            Name: ${name}
-            Email: ${email}
+                Name: ${name}
+                Email: ${email}
 
-            Message:
-            ${message}
+                Message:
+                ${message}
             `,
         });
-
-
 
         if (error) {
             console.error("Resend error:", error);
