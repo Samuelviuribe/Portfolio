@@ -32,7 +32,7 @@ export default function Hero() {
                     </a>
 
                     <a className={styles.secondaryCta} href="app/about-the-paradox">
-                        Discover the paradox <span>↗</span>
+                        Discover the paradox 
                     </a>
                 </div>
 
