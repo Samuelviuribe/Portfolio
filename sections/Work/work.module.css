@@ -74,10 +74,20 @@
 }
 
 .technologies {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.technologies img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  transition: transform 0.2s ease;
+}
+
+.technologies img:hover {
+  transform: translateY(-3px);
 }
 
 .technologies span {
