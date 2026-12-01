@@ -16,7 +16,6 @@ const projects = [
       'React',
       'TypeScript',
       'NestJS',
-      'Prisma',
       'MySQL',
     ],
     video: '/projects/acfinancial/Preview%20ACFinancial.mp4',
